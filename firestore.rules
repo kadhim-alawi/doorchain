@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Doorchain Circle rules (blueprint section 14). Message content is never stored here: an alert may carry only
+// a verdict, tactics and who the message pretended to be, and the key list below is what enforces that on the server.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function circlePath(circleId) { return /databases/$(database)/documents/circles/$(circleId); }
+    function isMember(circleId) {
+      return signedIn() && request.auth.uid in get(circlePath(circleId)).data.memberUids;
+    }
+
+    // A person's own profile and cached weekly brief. Nobody else can read or write them.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      match /briefs/{weekId} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /circles/{circleId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+
+      // Create a circle that has only you in it.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'memberUids', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.createdAt == request.time;
+
+      // Join: add only your own uid, and only while a matching, unexpired invite exists. At most 10 members.
+      allow update: if signedIn()
+        && !(request.auth.uid in resource.data.memberUids)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'joinCode'])
+        && request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid])
+        && request.resource.data.memberUids.size() <= 10
+        && request.resource.data.joinCode is string
+        && exists(/databases/$(database)/documents/invites/$(request.resource.data.joinCode))
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.joinCode)).data.circleId == circleId
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.joinCode)).data.expiresAt > request.time;
+
+      match /alerts/{alertId} {
+        allow read: if isMember(circleId);
+        allow create: if isMember(circleId)
+          && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'verdict', 'tactics', 'impersonates', 'createdAt'])
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 40
+          && request.resource.data.verdict in ['likely_scam', 'suspicious']
+          && request.resource.data.tactics is list && request.resource.data.tactics.size() <= 10
+          && request.resource.data.impersonates is string && request.resource.data.impersonates.size() <= 40
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // An invite can be read only if you already know its code. Listing is never allowed.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['circleId', 'createdBy', 'expiresAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && get(circlePath(request.resource.data.circleId)).data.ownerUid == request.auth.uid
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt < request.time + duration.value(7, 'd');
+      allow update, delete: if false;
+    }
+  }
+}
