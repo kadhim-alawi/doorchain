@@ -14,8 +14,8 @@ export default defineConfig({
         description: 'A private second opinion on suspicious messages.',
         start_url: '/',
         display: 'standalone',
-        background_color: '#f7f3ea',
-        theme_color: '#1f4d3a',
+        background_color: '#131218',
+        theme_color: '#131218',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
         // Lets an installed PWA receive shared text from the phone's share sheet.
         share_target: { action: '/', method: 'GET', params: { title: 'title', text: 'text', url: 'url' } },

@@ -23,10 +23,11 @@ function showCard(src) {
   const root = host.attachShadow({ mode: 'closed' });
   const style = document.createElement('style');
   style.textContent = `
-    .card{background:#fffdf8;border:1px solid #1c1b19;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);overflow:hidden;font:14px system-ui,sans-serif}
-    .bar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;background:#2c4f3d;color:#fff}
+    .card{background:#131218;border:1px solid #4a4960;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.5);overflow:hidden;font:14px system-ui,sans-serif}
+    .bar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px;background:#0e0d12;color:#a9a7ba;border-bottom:1px solid #34334a;letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:600}
     .bar button{all:unset;cursor:pointer;min-width:32px;min-height:32px;text-align:center;font-size:18px;line-height:32px;border-radius:6px}
-    .bar button:focus-visible{outline:3px solid #fff}
+    .bar button{color:#ecebf3}
+    .bar button:focus-visible{outline:3px solid #8ab4ff}
     iframe{display:block;width:100%;height:160px;border:0}`;
   const card = document.createElement('div');
   card.className = 'card';

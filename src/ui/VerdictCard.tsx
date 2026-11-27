@@ -1,6 +1,7 @@
 import { nextSteps } from '../inference/nextSteps';
 import type { Ok, CheckResult } from '../inference/router/route';
 import { CircleAlert } from './CircleAlert';
+import { ConfidenceRing } from './ConfidenceRing';
 import { SOURCE_LABEL, TACTIC_NOTE, VERDICT_TITLE } from './labels';
 import { segments, tacticSpans } from './spans';
 
@@ -19,12 +20,17 @@ export function VerdictCard({ result, text }: { result: Ok<CheckResult>; text: s
       {result.limited && <p className="note">Limited read: only the start of a long message was checked on this device.</p>}
       {basic && <p className="note">Basic check: no model answered, so only fixed safety rules ran.</p>}
 
-      <h2 className={`v-title v-${verdict.verdict}`}>{VERDICT_TITLE[verdict.verdict]}</h2>
+      <div className={`vhead v-${verdict.verdict}`}>
+          <ConfidenceRing confidence={verdict.confidence} />
+          <div className="vtext">
+            <h2 className={`v-title v-${verdict.verdict}`}>{VERDICT_TITLE[verdict.verdict]}</h2>
       <p className="muted">
         Confidence: {verdict.confidence}
         {verdict.impersonates.toLowerCase() !== 'none' && <> · Pretends to be: {verdict.impersonates}</>}
       </p>
-      <p>{verdict.reason}</p>
+                </div>
+        </div>
+        <p>{verdict.reason}</p>
 
       {text && spans.length > 0 && (
         <blockquote className="quote" role="group" aria-label="Your message, with warning signs underlined">
