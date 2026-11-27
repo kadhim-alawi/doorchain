@@ -4,6 +4,7 @@
   "version": "0.2.0",
   "description": "Select a message anywhere, right-click, and get a second opinion from Doorchain in a small card. Reads only the text you select, only when you ask.",
   "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "permissions": ["contextMenus", "activeTab", "scripting"],
   "background": { "service_worker": "background.js" }
 }

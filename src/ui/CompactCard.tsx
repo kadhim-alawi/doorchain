@@ -1,6 +1,6 @@
 import type { CheckResult, Ok } from '../inference/router/route';
-import { ConfidenceRing } from './ConfidenceRing';
-import { SOURCE_LABEL, VERDICT_TITLE } from './labels';
+import { RiskRing } from './RiskRing';
+import { SOURCE_LABEL, SURENESS, VERDICT_TITLE } from './labels';
 
 /** The short result shown in the extension's small window. Same verdict, no extras; the full card is one link away. */
 export function CompactCard({ result, text }: { result: Ok<CheckResult>; text: string }) {
@@ -10,12 +10,12 @@ export function CompactCard({ result, text }: { result: Ok<CheckResult>; text: s
   return (
     <section className="card verdict" aria-live="polite">
       <div className={`vhead v-${verdict.verdict}`}>
-        <ConfidenceRing confidence={verdict.confidence} />
+        <RiskRing verdict={verdict.verdict} />
         <div className="vtext">
           <h2 className={`v-title v-${verdict.verdict}`}>{VERDICT_TITLE[verdict.verdict]}</h2>
           <p className="muted">
-            {verdict.confidence} confidence
-            {verdict.impersonates.toLowerCase() !== 'none' && <> · Pretends to be: {verdict.impersonates}</>}
+            <span className="badge">{SURENESS[verdict.confidence]}</span>
+            {verdict.impersonates.toLowerCase() !== 'none' && <> Pretends to be: {verdict.impersonates}</>}
           </p>
         </div>
       </div>

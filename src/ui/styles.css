@@ -48,6 +48,8 @@ main.compact .v-title { font-size: 1.5rem; }
 main.compact .quote { margin: 0.4rem 0; font-size: 0.9rem; overflow-wrap: anywhere; }
 main.compact .ready { margin-bottom: 0.3rem; }
 main.compact p { margin: 0.4rem 0; }
+/* Smaller controls in the card (36 px tall is still well above the 24 px minimum for touch targets). */
+main.compact button { min-height: 36px; padding: 0.3rem 1rem; font-size: 0.85rem; }
 main.compact .ring { width: 64px; height: 64px; }
 /* The consent sheet is a full-page dialog; in the small card it must fit the frame, not fill a page. */
 main.compact dialog.sheet { width: calc(100% - 1.2rem); max-width: none; padding: 0.8rem; font-size: 0.9rem; max-height: calc(100% - 1rem); overflow: auto; }
@@ -102,7 +104,10 @@ textarea { min-height: 9rem; resize: vertical; }
 .ring .track { stroke: var(--rule); }
 .ring .disc { fill: var(--well); }
 .ring .arc { stroke: currentColor; }
-.ring .word { fill: var(--muted); font: 600 13px var(--sans); letter-spacing: 0.1em; }
+.ring .word { fill: currentColor; font: 700 12px var(--sans); letter-spacing: 0.08em; }
+.ring .sub { fill: var(--muted); font: 600 8px var(--sans); letter-spacing: 0.16em; }
+/* "[level] confidence" as a badge. */
+.badge { display: inline-block; padding: 2px 0.5rem; margin-right: 0.3rem; border: 1px solid var(--line); border-radius: 999px; background: var(--well); color: var(--ink); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.6; white-space: nowrap; }
 
 .quote { margin: 0.8rem 0; padding: 0.6rem 0.9rem; border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; background: var(--well); white-space: pre-wrap; word-break: break-word; }
 .quote u { text-decoration: underline wavy var(--brick); text-underline-offset: 4px; animation: draw 150ms ease-out; }

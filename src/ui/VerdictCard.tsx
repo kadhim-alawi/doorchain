@@ -1,8 +1,8 @@
 import { nextSteps } from '../inference/nextSteps';
 import type { Ok, CheckResult } from '../inference/router/route';
 import { CircleAlert } from './CircleAlert';
-import { ConfidenceRing } from './ConfidenceRing';
-import { SOURCE_LABEL, TACTIC_NOTE, VERDICT_TITLE } from './labels';
+import { RiskRing } from './RiskRing';
+import { SOURCE_LABEL, SURENESS, TACTIC_NOTE, VERDICT_TITLE } from './labels';
 import { segments, tacticSpans } from './spans';
 
 export function VerdictCard({ result, text }: { result: Ok<CheckResult>; text: string }) {
@@ -21,12 +21,12 @@ export function VerdictCard({ result, text }: { result: Ok<CheckResult>; text: s
       {basic && <p className="note">Basic check: no model answered, so only fixed safety rules ran.</p>}
 
       <div className={`vhead v-${verdict.verdict}`}>
-          <ConfidenceRing confidence={verdict.confidence} />
+          <RiskRing verdict={verdict.verdict} />
           <div className="vtext">
             <h2 className={`v-title v-${verdict.verdict}`}>{VERDICT_TITLE[verdict.verdict]}</h2>
       <p className="muted">
-        Confidence: {verdict.confidence}
-        {verdict.impersonates.toLowerCase() !== 'none' && <> · Pretends to be: {verdict.impersonates}</>}
+        <span className="badge">{SURENESS[verdict.confidence]}</span>
+        {verdict.impersonates.toLowerCase() !== 'none' && <> Pretends to be: {verdict.impersonates}</>}
       </p>
                 </div>
         </div>

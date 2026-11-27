@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'Doorchain',
         short_name: 'Doorchain',
@@ -16,7 +16,11 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#131218',
         theme_color: '#131218',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        icons: [
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        ],
         // Lets an installed PWA receive shared text from the phone's share sheet.
         share_target: { action: '/', method: 'GET', params: { title: 'title', text: 'text', url: 'url' } },
       } as Record<string, unknown>,

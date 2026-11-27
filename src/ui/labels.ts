@@ -22,6 +22,9 @@ export const TACTIC_NOTE: Record<Tactic, { label: string; note: string }> = {
   emotional_appeal: { label: 'Plays on feelings', note: 'It uses fear, worry or sympathy to move you.' },
 };
 
+/** Plain words for how sure the check is. Kept apart from the ring's alert words (ALERT, CAUTION ...). */
+export const SURENESS: Record<'high' | 'medium' | 'low', string> = { high: 'Very sure', medium: 'Fairly sure', low: 'Not sure' };
+
 export const SOURCE_LABEL: Record<Source, string> = {
   on_device: 'Checked on this device',
   in_cloud: 'Checked in the cloud',

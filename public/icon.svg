@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Doorchain">
   <rect width="64" height="64" rx="14" fill="#1f1e29"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#e8a63a" stroke-width="3"/>
-  <rect x="18" y="10" width="28" height="44" rx="3" fill="none" stroke="#ecebf3" stroke-width="3"/>
-  <path d="M24 30h16" stroke="#e8a63a" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="24" cy="30" r="3" fill="#e8a63a"/>
-  <circle cx="40" cy="30" r="3" fill="#e8a63a"/>
+  <path d="M32 7l21 7.500V30c0 13.500-9 22.500-21 27C20 52.500 11 43.500 11 30V14.500z" fill="#131218" stroke="#e8a63a" stroke-width="3.500" stroke-linejoin="round"/>
+  <path d="M23.500 45V30a8.500 8.500 0 0 1 17 0v15z" fill="none" stroke="#ecebf3" stroke-width="3.500" stroke-linejoin="round"/>
+  <rect x="24.500" y="31" width="10.500" height="7" rx="3.500" fill="none" stroke="#e8a63a" stroke-width="3"/>
+  <rect x="29" y="31" width="10.500" height="7" rx="3.500" fill="none" stroke="#e8a63a" stroke-width="3"/>
 </svg>
