@@ -8,6 +8,7 @@ import {
 } from '../data/local';
 import { deviceAvailability, type Availability } from '../diagnostics/chromeAvailability';
 import { CONSENTS, type Consent } from '../inference/consent';
+import { COMPACT } from './compact';
 import { refreshBrief, verifyClaims, warmDevice, type Outcome, type RouteContext } from '../inference/router/route';
 
 export interface AppState {
@@ -115,7 +116,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void (async () => {
       setSettings(await getSettings());
-      setConsents(Object.fromEntries(await Promise.all(CONSENTS.map(async (c) => [c, await getConsent(c)] as const))) as Record<Consent, boolean>);
+      // In the extension's card the browser keeps its own separate storage the person cannot reach from Settings,
+      // so a saved "yes" there could never be taken back. The card asks again every time instead.
+      if (!COMPACT) setConsents(Object.fromEntries(await Promise.all(CONSENTS.map(async (c) => [c, await getConsent(c)] as const))) as Record<Consent, boolean>);
       setBrief(await latestBrief());
       try { firebase(); } catch (e) { setSetupError(e instanceof Error ? e.message : String(e)); }
       setConfig(await loadRemoteConfig());
@@ -166,7 +169,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setConsentFlag = useCallback((c: Consent, on: boolean) => {
     setConsents((m) => ({ ...m, [c]: on }));
     live.current.consents = { ...live.current.consents, [c]: on };
-    void setConsent(c, on);
+    if (!COMPACT) void setConsent(c, on);
   }, []);
 
   const value = useMemo<AppState>(() => ({

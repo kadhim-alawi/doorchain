@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from
 import { addCheck, clearChecks, listChecks, type CheckRow } from '../data/local';
 import type { Consent } from '../inference/consent';
 import { checkMessage, prepareDevice, type CheckInput, type CheckResult, type Fail, type Ok } from '../inference/router/route';
+import { COMPACT } from './compact';
+import { CompactCard } from './CompactCard';
 import { ConsentSheet } from './ConsentSheet';
 import { VerdictCard } from './VerdictCard';
 import { VerifyPanel } from './VerifyPanel';
@@ -12,9 +14,18 @@ import { SAMPLES } from './samples';
 
 type Phase = 'idle' | 'checking' | 'done';
 
+/** Text handed to the page by the Android share sheet (?text=) or the browser extension (#/check?text=).
+ *  The extension uses the part after # because the browser never sends it to a server. It is removed from the address bar once read. */
+function takeSharedText(): string {
+  const fromHash = new URLSearchParams(location.hash.split('?')[1] ?? '').get('text');
+  const text = fromHash ?? new URLSearchParams(location.search).get('text') ?? '';
+  if (fromHash !== null) history.replaceState(null, '', `${location.pathname}${location.search}#/check`);
+  return text;
+}
+
 export function CheckScreen() {
   const app = useApp();
-  const [text, setText] = useState(() => new URLSearchParams(location.search).get('text') ?? '');
+  const [text, setText] = useState(takeSharedText);
   const [image, setImage] = useState<PreparedImage | undefined>();
   const [phase, setPhase] = useState<Phase>('idle');
   const [result, setResult] = useState<{ ok: Ok<CheckResult>; text: string } | undefined>();
@@ -64,6 +75,20 @@ export function CheckScreen() {
     }
   };
 
+  // The extension's card opens already holding the selected text: check it straight away, so the person taps once, not twice.
+  // Not while the model is still downloading or downloadable: Chrome needs a tap before it will start that download.
+  // A long message can push the verdict below the card's visible part: bring it into view when it arrives.
+  const resultBox = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (COMPACT && result) resultBox.current?.scrollIntoView({ block: 'nearest' }); }, [result]);
+
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!COMPACT || autoRan.current || !text.trim()) return;
+    autoRan.current = true;
+    void app.refreshReadiness().then((rd) => { if (rd !== 'downloadable' && rd !== 'downloading') void run(); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
+  }, []);
+
   const getReady = async () => {
     setPrepError(''); setProgress(0);
     const r = await prepareDevice(app.ctx(), setProgress);
@@ -74,6 +99,31 @@ export function CheckScreen() {
 
   const r = app.readiness;
   const localFirst = r === 'available' && !(app.consents.cloud_check && !app.settings.strict);
+
+  if (COMPACT) {
+    return (
+      <div>
+        {/* Only say something when there is something to do or know; a ready device needs no line. */}
+        {(r !== 'available' || !app.online) && <ReadinessLine onGetReady={getReady} progress={progress} error={prepError} />}
+        <blockquote className="quote">{text}</blockquote>
+        <p><button className="primary" onClick={() => void run()} disabled={phase === 'checking' || !text.trim()}>{phase === 'checking' ? <>Checking<span className="dots" aria-hidden="true" /></> : 'Check this message'}</button></p>
+        {failure && (
+          <section className="card error" role="alert">
+            <p><strong>{failure.message}</strong></p>
+            {failure.offerCloud && <button onClick={() => void run(true)}>Check in the cloud now</button>}
+          </section>
+        )}
+        {result && <div ref={resultBox}><CompactCard result={result.ok} text={result.text} /></div>}
+        {asking && (
+          <ConsentSheet
+            consent={asking.consent}
+            onNo={() => setAsking(undefined)}
+            onYes={() => { app.setConsentFlag(asking.consent, true); const again = asking.again; setAsking(undefined); void run(again); }}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -94,7 +144,7 @@ export function CheckScreen() {
       </div>
       <div className="row">
         <button className="primary" onClick={() => void run()} disabled={phase === 'checking' || (!text.trim() && !image)}>
-          {phase === 'checking' ? 'Checking…' : 'Check this message'}
+          {phase === 'checking' ? <>Checking<span className="dots" aria-hidden="true" /></> : 'Check this message'}
         </button>
         <label className="filebtn">
           Add a screenshot
@@ -104,7 +154,7 @@ export function CheckScreen() {
       </div>
 
       {phase === 'checking' && (
-        <p role="status" className="muted">{localFirst ? 'Checking on this device…' : 'Checking…'}</p>
+        <p role="status" className="muted">{localFirst ? 'Checking on this device' : 'Checking'}<span className="dots" aria-hidden="true" /></p>
       )}
 
       {failure && (

@@ -77,7 +77,7 @@ export function VerifyPanel({ text }: { text: string }) {
               </li>
             ))}
           </ul>
-          <button className="primary" disabled={busy || pack.length === 0} onClick={() => void send()}>{busy ? 'Checking…' : 'Check these with Google'}</button>
+          <button className="primary" disabled={busy || pack.length === 0} onClick={() => void send()}>{busy ? <>Checking<span className="dots" aria-hidden="true" /></> : 'Check these with Google'}</button>
         </>
       )}
       {message && <p role="status">{message}</p>}

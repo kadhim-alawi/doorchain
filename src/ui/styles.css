@@ -32,6 +32,15 @@ a { color: var(--green); }
 
 .top { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; justify-content: space-between; padding-block: 0.75rem; border-bottom: 1px solid var(--rule); }
 .brand { margin: 0; font: inherit; }
+main.compact { padding: 0.8rem; }
+main.compact .brand { font: 600 1.1rem var(--serif); display: flex; gap: 0.4rem; align-items: center; margin-bottom: 0.4rem; }
+main.compact .v-title { font-size: 1.6rem; }
+main.compact .quote { margin: 0.4rem 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+main.compact .ready { margin-bottom: 0.3rem; }
+main.compact p { margin: 0.4rem 0; }
+/* The consent sheet is a full-page dialog; in the small card it must fit the frame, not fill a page. */
+main.compact dialog.sheet { width: calc(100% - 1.2rem); max-width: none; padding: 0.8rem; font-size: 0.9rem; max-height: calc(100% - 1rem); overflow: auto; }
+main.compact dialog.sheet h2 { font-size: 1.15rem; margin-top: 0; }
 ::placeholder { color: var(--muted); opacity: 1; }
 .mark { display: inline-flex; gap: 0.5rem; align-items: center; font: 600 1.25rem var(--serif); color: var(--ink); text-decoration: none; }
 .top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
@@ -100,6 +109,11 @@ th[scope='row'] { width: 10rem; font-weight: 600; }
 .code { font: 700 1.4rem ui-monospace, monospace; letter-spacing: 0.15em; user-select: all; }
 .devpanel { position: fixed; right: 0.5rem; bottom: 0.5rem; background: #fff; border: 2px dashed var(--brick); padding: 0.4rem 0.6rem; font-size: 0.8rem; display: flex; gap: 0.5rem; align-items: center; }
 
+/* Animated "." ".." "..." after a busy label. The width is reserved so the button does not change size. */
+.dots { display: inline-block; width: 1.1em; text-align: left; }
+.dots::after { content: '.'; animation: dots 1.2s steps(1, end) infinite; }
+@keyframes dots { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
 @media (prefers-reduced-motion: reduce) {
+  .dots::after { content: '...'; animation: none; }
   .verdict, .quote u { animation: none; }
 }

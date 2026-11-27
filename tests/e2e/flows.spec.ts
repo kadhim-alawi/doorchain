@@ -29,6 +29,42 @@ test('every screen has exactly one level-one heading', async ({ page }) => {
   }
 });
 
+test('extension hand-off: text after # fills the box, is removed from the address bar, and never reaches the server', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (r) => requested.push(r.url()));
+  await page.goto(`/#/check?text=${encodeURIComponent(SCAM)}`);
+  await expect(page.getByLabel('Paste a message you are unsure about')).toHaveValue(SCAM);
+  expect(page.url()).not.toContain('harborline');
+  expect(requested.filter((u) => /harborline/i.test(decodeURIComponent(u.split('#')[0] ?? '')))).toEqual([]);
+});
+
+test('extension small window: short result with a link to the full app, no nav and no text box', async ({ page, context }) => {
+  await page.goto(`/#/check?compact=1&text=${encodeURIComponent(SCAM)}`);
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(page.getByLabel('Paste a message you are unsure about')).toHaveCount(0);
+  // No tap needed: the card checks as soon as it opens. With no on-device model here it asks about the cloud; decline, then go offline.
+  await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Check this message' }).click();
+  await expect(page.getByRole('heading', { name: 'This looks like a scam' })).toBeVisible();
+  const link = page.getByRole('link', { name: 'Open full result' });
+  await expect(link).toHaveAttribute('href', /\/#\/check\?text=/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+});
+
+test('extension card: a cloud "yes" is not remembered, the card asks again next time', async ({ page }) => {
+  const url = `/#/check?compact=1&text=${encodeURIComponent(SCAM)}`;
+  await page.route('**/firebasevertexai.googleapis.com/**', (r) => r.abort()); // "yes" must not make a real cloud call in a test
+  await page.goto(url);
+  // The card checks on open; with no on-device model it goes straight to asking.
+  await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toBeVisible();
+  await page.getByRole('button', { name: /^Yes/ }).click();
+  await page.goto('about:blank'); // the next card is a fresh load of the same address
+  await page.goto(url);
+  await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toBeVisible();
+});
+
 test('unsupported device: asks for consent first and the message is not sent to the AI endpoint', async ({ page }) => {
   const ai = aiBodies(page);
   await paste(page, SCAM);

@@ -8,6 +8,7 @@ import { ReceiptsScreen } from './ReceiptsScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { WeekScreen } from './WeekScreen';
 import { AppProvider, useApp } from './appState';
+import { COMPACT } from './compact';
 
 const routeOf = () => (location.hash.replace(/^#\/?/, '') || 'check').split('?')[0] ?? 'check';
 
@@ -23,6 +24,40 @@ function Shell() {
   const nav = (id: string, label: string) => (
     <a href={`#/${id}`} aria-current={route === id ? 'page' : undefined}>{label}</a>
   );
+
+  useEffect(() => {
+    if (!COMPACT || window.parent === window) return;
+    // Esc inside the card's frame never reaches the page, so ask the extension (the parent) to close the card.
+    // An open consent sheet uses Esc for itself first.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) window.parent.postMessage('doorchain-close', '*'); };
+    addEventListener('keydown', onKey);
+    // Tell the extension how tall the content is, so the card fits it (it scrolls inside the frame past its maximum).
+    const main = document.querySelector('main.compact');
+    // An open consent sheet floats above the page and adds nothing to its height, so count it separately.
+    const tell = () => {
+      if (!main) return;
+      const sheet = document.querySelector('dialog[open]');
+      // scrollHeight is the dialog's full content height even while the frame is still too small to show it all;
+      // the bounding height would only echo the frame's current size and never ask for more room.
+      const px = Math.max(main.getBoundingClientRect().height, sheet ? sheet.scrollHeight + 32 : 0);
+      window.parent.postMessage({ doorchain: 'height', px: Math.ceil(px) }, '*');
+    };
+    const ro = new ResizeObserver(tell);
+    const mo = new MutationObserver(tell);
+    // 'open' is set by showModal() after the dialog is added, so watch that attribute too.
+    if (main) { ro.observe(main); mo.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] }); }
+    tell();
+    return () => { removeEventListener('keydown', onKey); ro.disconnect(); mo.disconnect(); };
+  }, []);
+
+  if (COMPACT) {
+    return (
+      <main className="compact">
+        <h1 className="brand"><img src="/icon.svg" alt="" width="20" height="20" /> Doorchain</h1>
+        <CheckScreen />
+      </main>
+    );
+  }
 
   return (
     <>
