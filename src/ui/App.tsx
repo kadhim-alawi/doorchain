@@ -27,9 +27,11 @@ function Shell() {
   return (
     <>
       <header className="top">
-        <a className="mark" href="#/check" aria-label="Doorchain home">
-          <img src="/icon.svg" alt="" width="28" height="28" /> Doorchain
-        </a>
+        <h1 className="brand">
+          <a className="mark" href="#/check" aria-label="Doorchain home">
+            <img src="/icon.svg" alt="" width="28" height="28" /> Doorchain
+          </a>
+        </h1>
         <nav aria-label="Main">
           {nav('check', 'Check')}
           {nav('week', 'This week')}

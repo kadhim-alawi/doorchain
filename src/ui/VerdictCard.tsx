@@ -27,7 +27,7 @@ export function VerdictCard({ result, text }: { result: Ok<CheckResult>; text: s
       <p>{verdict.reason}</p>
 
       {text && spans.length > 0 && (
-        <blockquote className="quote" aria-label="Your message, with warning signs underlined">
+        <blockquote className="quote" role="group" aria-label="Your message, with warning signs underlined">
           {segments(text, spans).map((s, i) => (s.tactic ? <u key={i} title={TACTIC_NOTE[s.tactic].label}>{s.text}</u> : <span key={i}>{s.text}</span>))}
         </blockquote>
       )}

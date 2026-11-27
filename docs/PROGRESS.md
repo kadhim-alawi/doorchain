@@ -23,6 +23,8 @@ Deadline: Tue 1 Dec 2026, 01:00 Bahrain. Personal deadline: Mon 30 Nov, 18:00. S
 
 - **Cloud eval (27 Nov, your run on the lab quota, model gemini-3.8-flash, prompt triage-2):** main set of 30: scams 15/15 flagged likely scam, legitimate 15/15 no red flags, 0 errors, median 5.1 s (max about 10 s). Caveat: the prompt was tuned on this set, so it is the optimistic number; the cloud was not run on the 10 fresh messages (the eval page has no such option). For comparison the on-device run on the same set was also 30/30 (see above), so on this small sample the two are not told apart; on-device median about 7 s warm.
 
+- **Accessibility pass (27 Nov, automated, my run):** axe-core (WCAG 2.2 AA + best practice) on all 6 screens plus the verdict card and consent sheet: 0 violations after fixes. Fixed: no level-one heading on any page (brand is now the h1), a disallowed ARIA label on the quoted message, explicit placeholder colour, 44 px remove buttons, and focus was lost after closing a consent sheet (now returns to the message box). Measured: text contrast 16.9:1, placeholder 6.8:1; no sideways scroll at 320 px width, also with 200% text; tab order sensible with a visible focus ring on every stop; Esc closes the sheet. Playwright now 10 passing (new: one h1 per screen, Esc and focus). NOT done: a real screen reader (NVDA/VoiceOver/TalkBack) run, high-contrast mode, Arabic/right-to-left layout, the Google search-suggestions bar (Google's own shadow DOM).
+
 ## Next (in order)
 1. You try the app (steps below). Fix what breaks.
 2. Firebase Hosting + reCAPTCHA Enterprise for the hosted URL; App Check enforcement (your console steps, then I wire the env).

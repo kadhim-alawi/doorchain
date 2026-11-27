@@ -22,6 +22,13 @@ const aiBodies = (page: Page) => {
 };
 const MESSAGE_WORDS = /harborline|gift card|verify\.example/i;
 
+test('every screen has exactly one level-one heading', async ({ page }) => {
+  for (const route of ['check', 'week', 'receipts', 'settings', 'circle', 'diagnostics']) {
+    await page.goto(`/#/${route}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  }
+});
+
 test('unsupported device: asks for consent first and the message is not sent to the AI endpoint', async ({ page }) => {
   const ai = aiBodies(page);
   await paste(page, SCAM);
@@ -30,6 +37,15 @@ test('unsupported device: asks for consent first and the message is not sent to 
   await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toBeVisible();
   await page.waitForTimeout(500);
   expect(ai.filter((b) => MESSAGE_WORDS.test(b))).toEqual([]);
+});
+
+test('keyboard: Escape closes the consent sheet and focus returns to the message box', async ({ page }) => {
+  await paste(page, SCAM);
+  await page.getByRole('button', { name: 'Check this message' }).click();
+  await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toBeHidden();
+  await expect(page.getByLabel('Paste a message you are unsure about')).toBeFocused();
 });
 
 test('unsupported device: declining sends no message and does not crash', async ({ page }) => {

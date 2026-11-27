@@ -5,7 +5,14 @@ export function ConsentSheet({ consent, onYes, onNo }: { consent: Consent; onYes
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
+    const before = document.activeElement;
     if (d && !d.open) d.showModal();
+    // The sheet is unmounted, not closed, so the browser will not give focus back by itself.
+    // If that element is gone or disabled (the Check button is while a check runs), use the message box.
+    return () => {
+      const usable = before instanceof HTMLElement && before.isConnected && !(before as HTMLButtonElement).disabled;
+      (usable ? before : document.getElementById('msg'))?.focus();
+    };
   }, []);
   const t = CONSENT_TEXT[consent];
   return (
