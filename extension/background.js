@@ -3,7 +3,7 @@
 // in a frame, so all checking, consent and App Check happen in the app. This file never calls a model and never sends text anywhere itself.
 
 // Where the app lives. Use the hosted site, or http://localhost:5174 while testing against the lab project.
-const APP = 'http://localhost:5174';
+const APP = 'https://doorchain.web.app';
 // A URL has limits; the app itself only checks up to a few thousand characters locally.
 const MAX_CHARS = 6000;
 
