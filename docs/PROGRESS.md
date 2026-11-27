@@ -19,6 +19,10 @@ Deadline: Tue 1 Dec 2026, 01:00 Bahrain. Personal deadline: Mon 30 Nov, 18:00. S
 
 - **Hosted (27 Nov): https://doorchain.web.app.** Production build scanned (no tokens or private values; the debug App Check branch is now removed from builds, `src/config/firebase.ts` reads each `VITE_*` by full name). Confirmed by you on the hosted site: reCAPTCHA Enterprise App Check token valid, on-device check works (10.7 s cold), App Check **enforced** for AI Logic (replay protection left off) and Firestore; This week returned the quota message (request got past App Check), Circle start and invite code work with Firestore enforced. Not yet confirmed on the hosted site: a successful cloud check (free-tier quota).
 
+- **Sprint 3 lab account (27 Nov), your runs on `npm run dev -- --mode lab` (settings in git-ignored `.env.lab.local`):** App Check debug token ok; **Google Search grounding works** (This week brief returned 5 patterns with sources; Verify claims returned findings with sources and the search-suggestions bar). Found and fixed two bugs there: the cloud text calls were capped at 500 output tokens, which cut the brief to one line (now 2000), and the model's `**` bold marks showed as plain text (now stripped). Both fixes are in the code but not yet re-checked in a browser or deployed. The lab project is deleted after about 4 days; the hosted site stays on the `doorchain` project.
+
+- **Cloud eval (27 Nov, your run on the lab quota, model gemini-3.8-flash, prompt triage-2):** main set of 30: scams 15/15 flagged likely scam, legitimate 15/15 no red flags, 0 errors, median 5.1 s (max about 10 s). Caveat: the prompt was tuned on this set, so it is the optimistic number; the cloud was not run on the 10 fresh messages (the eval page has no such option). For comparison the on-device run on the same set was also 30/30 (see above), so on this small sample the two are not told apart; on-device median about 7 s warm.
+
 ## Next (in order)
 1. You try the app (steps below). Fix what breaks.
 2. Firebase Hosting + reCAPTCHA Enterprise for the hosted URL; App Check enforcement (your console steps, then I wire the env).

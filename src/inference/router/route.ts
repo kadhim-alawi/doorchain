@@ -90,6 +90,10 @@ export function classify(e: unknown): { kind: FailKind; message: string } {
   return { kind: 'local_unavailable', message: info.message };
 }
 
+// The answers are short (prompts ask for under 150 words), but the cloud model may spend part of this budget on hidden thinking;
+// 500 cut a brief off after one line. Raise it if answers are ever truncated again.
+const CLOUD_TEXT_TOKENS = 2000;
+
 type Ask = Pick<GenerateOptions, 'mode' | 'prompt' | 'image' | 'jsonSchema' | 'onDeviceSchema' | 'googleSearch' | 'maxOutputTokens'>;
 type Asked = { ok: true; out: GenerateOutput; ms: number } | { ok: false; kind: FailKind; message: string; ms: number };
 
@@ -327,10 +331,10 @@ export async function verifyClaims(items: ClaimItem[], ctx: RouteContext): Promi
   const delays = [1000, 3000];
   let last: Fail = { ok: false, kind: 'cloud_error', message: 'Verification is unavailable right now.' };
   for (let attempt = 0; attempt <= delays.length; attempt++) {
-    const r = await ask({ mode: 'ONLY_IN_CLOUD', prompt, googleSearch: true, maxOutputTokens: 500 }, ctx);
+    const r = await ask({ mode: 'ONLY_IN_CLOUD', prompt, googleSearch: true, maxOutputTokens: CLOUD_TEXT_TOKENS }, ctx);
     if (r.ok) {
       const out: Ok<VerifyResult> = {
-        ok: true, value: { text: r.out.text, sources: r.out.grounding?.sources ?? [], searchSuggestionsHtml: r.out.grounding?.searchSuggestionsHtml },
+        ok: true, value: { text: r.out.text.replace(/\*\*/g, '').trim(), sources: r.out.grounding?.sources ?? [], searchSuggestionsHtml: r.out.grounding?.searchSuggestionsHtml },
         source: sourceOf(r.out.source), mode: 'ONLY_IN_CLOUD', latencyMs: r.ms, promptVersion: pv,
       };
       trace(out);
@@ -370,10 +374,10 @@ export async function refreshBrief(region: string, ctx: RouteContext, cached?: B
   if (ctx.strict) return stale({ ok: false, kind: 'local_unavailable', message: 'Strict private is on.' });
   if (!ctx.online) return stale({ ok: false, kind: 'cloud_offline', message: 'You are offline.' });
 
-  const r = await ask({ mode: 'ONLY_IN_CLOUD', prompt: fill(cfg.brief_prompt, { region }), googleSearch: true, maxOutputTokens: 500 }, ctx);
+  const r = await ask({ mode: 'ONLY_IN_CLOUD', prompt: fill(cfg.brief_prompt, { region }), googleSearch: true, maxOutputTokens: CLOUD_TEXT_TOKENS }, ctx);
   if (!r.ok) { const f: Fail = { ok: false, kind: r.kind, message: r.message }; trace(f); return stale(f); }
   const row: BriefRow = {
-    weekId: weekId(), region, compactText: r.out.text.trim(), sources: r.out.grounding?.sources ?? [],
+    weekId: weekId(), region, compactText: r.out.text.replace(/\*\*/g, '').trim(), sources: r.out.grounding?.sources ?? [],
     searchSuggestionsHtml: r.out.grounding?.searchSuggestionsHtml,
     model: cfg.cloud_model_name, promptVersion: pv, createdAt: new Date().toISOString(),
   };
