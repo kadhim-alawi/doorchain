@@ -21,3 +21,7 @@ Thumbs.db
 firestore-debug.log
 ui-debug.log
 *-debug.log
+
+# Playwright
+test-results/
+playwright-report/

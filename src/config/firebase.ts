@@ -29,17 +29,21 @@ export function firebase(): Started {
 }
 
 function start(): Started {
-  const env = import.meta.env;
-  const missing = (['VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_PROJECT_ID', 'VITE_FIREBASE_APP_ID'] as const).filter((k) => !env[k]);
+  // Read each variable by its full name, never the whole `import.meta.env` object: Vite would inline
+  // every VITE_* value (including a debug token) into the public production bundle.
+  const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
+  const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+  const appId = import.meta.env.VITE_FIREBASE_APP_ID;
+  const missing = ([['VITE_FIREBASE_API_KEY', apiKey], ['VITE_FIREBASE_PROJECT_ID', projectId], ['VITE_FIREBASE_APP_ID', appId]] as const).filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) throw new Error(`Missing ${missing.join(', ')}. Copy .env.example to .env.local and fill it in (docs/SPIKES.md).`);
 
-  const debug = env.DEV && env.VITE_APPCHECK_DEBUG === 'true';
-  const siteKey = env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
+  const debug = import.meta.env.DEV && import.meta.env.VITE_APPCHECK_DEBUG === 'true';
+  const siteKey = import.meta.env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
   let provider: CustomProvider | ReCaptchaEnterpriseProvider;
   if (debug) {
     // Must be set before initializeAppCheck(). `true` prints a token to register in the console;
-    // a string reuses a token kept in .env.local. Dev server only: production builds drop this branch.
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN = env.VITE_APPCHECK_DEBUG_TOKEN || true;
+    // a string reuses a token kept in .env.local. Dev server only: DEV is false in a build, so this branch is removed.
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
     // In debug mode the SDK exchanges the debug token and never calls the provider.
     provider = new CustomProvider({ getToken: () => Promise.reject(new Error('unused: debug mode exchanges the debug token')) });
   } else if (siteKey) {
@@ -48,7 +52,7 @@ function start(): Started {
     throw new Error('App Check: set VITE_APPCHECK_DEBUG=true (dev server only) or VITE_RECAPTCHA_ENTERPRISE_SITE_KEY.');
   }
 
-  const app = initializeApp({ apiKey: env.VITE_FIREBASE_API_KEY, projectId: env.VITE_FIREBASE_PROJECT_ID, appId: env.VITE_FIREBASE_APP_ID });
+  const app = initializeApp({ apiKey, projectId, appId });
   const appCheck = initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
   return { app, appCheck, mode: debug ? 'debug' : 'recaptcha-enterprise' };
 }
