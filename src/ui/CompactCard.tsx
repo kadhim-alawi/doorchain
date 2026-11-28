@@ -7,7 +7,7 @@ import { SOURCE_LABEL, SURENESS, VERDICT_TITLE } from './labels';
 export function CompactCard({ result, text }: { result: Ok<CheckResult>; text: string }) {
   const { verdict } = result.value;
   // The text goes after the # so it never reaches a web server.
-  const full = `${location.origin}/#/check?text=${encodeURIComponent(text)}`;
+  const full = `${location.origin}/#/check?run=1&text=${encodeURIComponent(text)}`;
   return (
     <section className="card verdict" aria-live="polite">
       <div className={`vhead v-${verdict.verdict}`}>

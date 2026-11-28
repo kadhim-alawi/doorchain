@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from
 import { addCheck, clearChecks, listChecks, type CheckRow } from '../data/local';
 import type { Consent } from '../inference/consent';
 import { checkMessage, prepareDevice, type CheckInput, type CheckResult, type Fail, type Ok } from '../inference/router/route';
-import { COMPACT } from './compact';
+import { AUTORUN, COMPACT } from './compact';
 import { CompactCard } from './CompactCard';
 import { ConsentSheet } from './ConsentSheet';
 import { VerdictCard } from './VerdictCard';
@@ -83,7 +83,7 @@ export function CheckScreen() {
 
   const autoRan = useRef(false);
   useEffect(() => {
-    if (!COMPACT || autoRan.current || !text.trim()) return;
+    if (!AUTORUN || autoRan.current || !text.trim()) return;
     autoRan.current = true;
     void app.refreshReadiness().then((rd) => { if (rd !== 'downloadable' && rd !== 'downloading') void run(); });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open

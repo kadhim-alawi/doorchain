@@ -38,6 +38,32 @@ test('extension hand-off: text after # fills the box, is removed from the addres
   expect(requested.filter((u) => /harborline/i.test(decodeURIComponent(u.split('#')[0] ?? '')))).toEqual([]);
 });
 
+test('"Open full result" lands on a finished result in the full page, with the text in the box', async ({ page }) => {
+  // A stand-in for Chrome's on-device model that always answers "likely scam", so a real result appears.
+  await page.addInitScript(() => {
+    const answer = JSON.stringify({ verdict: 'likely_scam', confidence: 'high', tactics: ['urgency'], impersonates: 'none', reason: 'It sets a deadline.' });
+    (globalThis as { LanguageModel?: unknown }).LanguageModel = {
+      availability: async () => 'available',
+      params: async () => ({ defaultTopK: 3, maxTopK: 8, defaultTemperature: 1, maxTemperature: 2 }),
+      create: async () => ({ prompt: async () => answer, promptStreaming: () => new ReadableStream({ start(c) { c.enqueue(answer); c.close(); } }), destroy() {}, inputUsage: 0, inputQuota: 9216, measureInputUsage: async () => 10 }),
+    };
+  });
+  await page.goto(`/#/check?run=1&text=${encodeURIComponent(SCAM)}`);
+  await expect(page.getByRole('heading', { name: 'This looks like a scam' })).toBeVisible();
+  await expect(page.getByText('Checked on this device')).toBeVisible();
+  await expect(page.getByLabel('Paste a message you are unsure about')).toHaveValue(SCAM);
+  await expect(page.getByRole('navigation')).toBeVisible(); // the full page, not the small card
+  expect(page.url()).not.toContain('harborline');
+});
+
+test('a plain hand-off without run=1 fills the box but does not start a check', async ({ page }) => {
+  await page.goto(`/#/check?text=${encodeURIComponent(SCAM)}`);
+  await expect(page.getByLabel('Paste a message you are unsure about')).toHaveValue(SCAM);
+  await page.waitForTimeout(800);
+  // With no on-device model a started check would open the cloud question; none appears.
+  await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toHaveCount(0);
+});
+
 test('extension small window: short result with a link to the full app, no nav and no text box', async ({ page, context }) => {
   await page.goto(`/#/check?compact=1&text=${encodeURIComponent(SCAM)}`);
   await expect(page.getByRole('navigation')).toHaveCount(0);
@@ -49,7 +75,7 @@ test('extension small window: short result with a link to the full app, no nav a
   await page.getByRole('button', { name: 'Check this message' }).click();
   await expect(page.getByRole('heading', { name: 'This looks like a scam' })).toBeVisible();
   const link = page.getByRole('link', { name: 'Open full result' });
-  await expect(link).toHaveAttribute('href', /\/#\/check\?text=/);
+  await expect(link).toHaveAttribute('href', /\/#\/check\?run=1&text=/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 });
 
