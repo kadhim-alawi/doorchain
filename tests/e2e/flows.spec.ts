@@ -74,6 +74,8 @@ test('extension small window: short result with a link to the full app, no nav a
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Check this message' }).click();
   await expect(page.getByRole('heading', { name: 'This looks like a scam' })).toBeVisible();
+  // Once a result shows, the card has nothing left to ask: no second "Check this message" button.
+  await expect(page.getByRole('button', { name: 'Check this message' })).toHaveCount(0);
   const link = page.getByRole('link', { name: 'Open full result' });
   await expect(link).toHaveAttribute('href', /\/#\/check\?run=1&text=/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);

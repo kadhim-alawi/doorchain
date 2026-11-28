@@ -79,6 +79,8 @@ footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: 0.85rem; bo
 button, .filebtn { font: inherit; min-height: 48px; padding: 0.55rem 1.3rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; }
 button:hover:not(:disabled), .filebtn:hover { background: var(--card-2); }
 button:disabled { opacity: 0.5; cursor: default; }
+/* Working: a dark gold button with white text, not a faded copy of the normal one (dark text on faded gold was hard to read). */
+button.primary[aria-busy='true']:disabled { opacity: 1; background: #6e5420; border-color: #6e5420; color: #fff; }
 button.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); font-weight: 600; }
 button.primary:hover:not(:disabled) { background: var(--gold-hi); }
 button.link { border: 0; min-height: 48px; padding-inline: 0.5rem; color: var(--gold); text-decoration: underline; }

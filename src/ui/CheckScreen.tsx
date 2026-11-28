@@ -106,7 +106,11 @@ export function CheckScreen() {
         {/* Only say something when there is something to do or know; a ready device needs no line. */}
         {(r !== 'available' || !app.online) && <ReadinessLine onGetReady={getReady} progress={progress} error={prepError} />}
         <blockquote className="quote">{text}</blockquote>
-        <p><button className="primary" onClick={() => void run()} disabled={phase === 'checking' || !text.trim()}>{phase === 'checking' ? <>Checking<span className="dots" aria-hidden="true" /></> : 'Check this message'}</button></p>
+        {/* The card checks by itself on open, so the button is only here while it works, or when it did not start
+            (model still to download, cloud question declined, a failure). Once a result shows it goes away. */}
+        {(phase === 'checking' || !result) && (
+          <p><button className="primary" onClick={() => void run()} disabled={phase === 'checking' || !text.trim()} aria-busy={phase === 'checking'}>{phase === 'checking' ? <>Checking<span className="dots" aria-hidden="true" /></> : 'Check this message'}</button></p>
+        )}
         {failure && (
           <section className="card error" role="alert">
             <p><strong>{failure.message}</strong></p>
@@ -143,7 +147,7 @@ export function CheckScreen() {
         )}
       </div>
       <div className="row">
-        <button className="primary" onClick={() => void run()} disabled={phase === 'checking' || (!text.trim() && !image)}>
+        <button className="primary" onClick={() => void run()} disabled={phase === 'checking' || (!text.trim() && !image)} aria-busy={phase === 'checking'}>
           {phase === 'checking' ? <>Checking<span className="dots" aria-hidden="true" /></> : 'Check this message'}
         </button>
         <label className="filebtn">
