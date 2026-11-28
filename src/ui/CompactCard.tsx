@@ -1,4 +1,5 @@
 import type { CheckResult, Ok } from '../inference/router/route';
+import { nextSteps } from '../inference/nextSteps';
 import { RiskRing } from './RiskRing';
 import { SOURCE_LABEL, SURENESS, VERDICT_TITLE } from './labels';
 
@@ -15,11 +16,13 @@ export function CompactCard({ result, text }: { result: Ok<CheckResult>; text: s
           <h2 className={`v-title v-${verdict.verdict}`}>{VERDICT_TITLE[verdict.verdict]}</h2>
           <p className="muted">
             <span className="badge">{SURENESS[verdict.confidence]}</span>
-            {verdict.impersonates.toLowerCase() !== 'none' && <> Pretends to be: {verdict.impersonates}</>}
+            {verdict.impersonates.toLowerCase() !== 'none' && <span className="imp">Pretends to be: {verdict.impersonates}</span>}
           </p>
         </div>
       </div>
       <p>{verdict.reason}</p>
+      {/* The full card lists the steps; the small card only keeps the one line that matters most for a green result. */}
+      {verdict.verdict === 'no_red_flags' && <p className="note">{nextSteps(verdict)[0]}</p>}
       <p className="source"><strong>{SOURCE_LABEL[result.source]}</strong></p>
       <p><a href={full} target="_blank" rel="noopener">Open full result</a></p>
     </section>

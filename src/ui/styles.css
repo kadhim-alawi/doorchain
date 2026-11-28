@@ -16,6 +16,7 @@
   --brick: #ff7a6b;
   --amber: #ffd166;
   --grey: #c7c5d4;
+  --green: #5fd38d;
   --focus: #8ab4ff;
   /* Headings use the same clean sans as the body; the name is kept so nothing else needs to change. */
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -44,13 +45,23 @@ a { color: var(--gold); }
 .brand { margin: 0; font: inherit; }
 main.compact { padding: 0.8rem; }
 main.compact .brand { font: 600 1.1rem var(--serif); display: flex; gap: 0.4rem; align-items: center; margin-bottom: 0.4rem; }
-main.compact .v-title { font-size: 1.5rem; }
-main.compact .quote { margin: 0.4rem 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+/* Type scale inside the card: 15 px body, 12.5 px labels, a one-line title where it fits. */
+main.compact { font-size: 0.85rem; line-height: 1.45; }
+main.compact .v-title { font-size: 1.2rem; line-height: 1.2; }
+main.compact .vhead { gap: 0.8rem; margin-top: 0; }
+main.compact .vhead .muted { margin-top: 0.35rem; font-size: 0.8rem; }
+main.compact .imp { display: block; margin-top: 0.3rem; }
+main.compact .card { padding: 0.2rem 0.9rem 0.7rem; margin: 0.7rem 0; border-radius: 14px; }
+main.compact .source { font-size: 0.68rem; margin: 0.3rem 0; }
+main.compact .note { font-size: 0.8rem; }
+main.compact .quote { font-size: 0.8rem; }
+main.compact .quote { margin: 0.4rem 0; overflow-wrap: anywhere; }
 main.compact .ready { margin-bottom: 0.3rem; }
 main.compact p { margin: 0.4rem 0; }
 /* Smaller controls in the card (36 px tall is still well above the 24 px minimum for touch targets). */
 main.compact button { min-height: 36px; padding: 0.3rem 1rem; font-size: 0.85rem; }
-main.compact .ring { width: 64px; height: 64px; }
+main.compact .ring { width: 74px; height: 74px; }
+main.compact .ring .word { font-size: 12.5px; letter-spacing: 0.03em; }
 /* The consent sheet is a full-page dialog; in the small card it must fit the frame, not fill a page. */
 main.compact dialog.sheet { width: calc(100% - 1.2rem); max-width: none; padding: 0.8rem; font-size: 0.9rem; max-height: calc(100% - 1rem); overflow: auto; }
 main.compact dialog.sheet h2 { font-size: 1.15rem; margin-top: 0; }
@@ -92,7 +103,8 @@ textarea { min-height: 9rem; resize: vertical; }
 .v-title { font-size: 2rem; font-weight: 500; margin: 0.3rem 0; }
 .v-likely_scam { color: var(--brick); }
 .v-suspicious { color: var(--amber); }
-.v-no_red_flags, .v-cannot_tell { color: var(--grey); }
+.v-no_red_flags { color: var(--green); }
+.v-cannot_tell { color: var(--grey); }
 .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.5rem; background: currentColor; }
 
 /* Verdict head: confidence ring beside the title. */
