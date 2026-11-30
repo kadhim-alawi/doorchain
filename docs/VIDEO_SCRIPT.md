@@ -66,12 +66,13 @@ Story: Doorchain lives where you read (the card). The full app behind it is the 
 - Do:
   1. On the Check screen, clear the box.
   2. Turn Wi-Fi off in the OS taskbar, visibly. The "You are offline" banner shows.
-  3. Drop the text-message screenshot into the box.
-  4. Click **Check this message**. Verdict arrives.
+  3. Paste the text-message wording as plain text: `Parcelway: your parcel is held. Pay a 1.20 fee at parcelway-fee.example within 24h`
+  4. Click **Check this message**. Verdict arrives (runs on the device).
   5. Turn Wi-Fi back on.
-- Caption: "A text message, as a screenshot. No internet. Same check."
-- Say: "Texts, chats, screenshots, anything. Even with no connection at all."
-- Fallback: if the image check is unreliable in your dry run, paste a text message as plain text instead (still not email) and keep the Wi-Fi-off shot.
+- Before this scene: close DevTools (F12) and make sure **Strict private** is off in Settings (it blocks the cloud scenes).
+- Caption: "A text message. No internet. Same check, on the device."
+- Say: "Texts, chats, anything. Even with no connection at all."
+- Screenshots are NOT used: the router sends screenshots to the cloud unless `local_images` is on (untested), so they cannot be checked offline.
 
 ### Scene 5: Verify with Google (1:10-1:35)
 - Do:
@@ -84,10 +85,10 @@ Story: Doorchain lives where you read (the card). The full app behind it is the 
 - Needs the lab quota and a working App Check token.
 
 ### Scene 6: Fresh knowledge comes down (1:35-1:50)
-- Do: open **This week** and scroll the brief slowly. Then open **Evaluation** and show the measured results with and without the brief.
+- Do: open **This week** and scroll the brief slowly. (There is no Evaluation tab: `#/eval` is a developer page that runs the test set live, so it is not shown.)
 - Caption: "Cloud writes this week's scam brief. The local model reads it."
 - Say: "A small model's knowledge goes stale, and scams change weekly. So the cloud writes a brief of current scams, and the local model reads it. Knowledge comes down. Your messages never go up."
-- Show only real numbers. The cloud 30/30 is from the main set (not blind); the fresh on-device set is 5/5 scams flagged, 4/5 legitimate messages "no red flags".
+- Do not say accuracy numbers in the video.
 
 ### Scene 7: A device with no model, and Arabic (1:50-2:12)
 - Do:
@@ -110,7 +111,7 @@ Story: Doorchain lives where you read (the card). The full app behind it is the 
 
 ## C. Narration straight through (about 320 words)
 
-People in the US reported losing about sixteen billion dollars to fraud last year. A message like this gives you about a minute to decide if it's real. Your spam filter guards the inbox before you see a message. It doesn't cover texts or chats, and it doesn't tell you why. Doorchain is the second opinion for when a message gets through, or comes from anywhere else. Select it, right-click, and it checks on your device. Your message stays with you. Behind the card is the full app. Gemini Nano, running inside Chrome through Firebase AI Logic, read that message. The SDK reports where every answer came from, and we show it. Receipts says on-device, and the network panel is empty. Texts, chats, screenshots, anything. Even with no connection at all. The local model can't search the web. So Doorchain builds a pack of only the public claims: the sender, the link, the number. You see it, you edit it, you approve it. Then Gemini in the cloud checks those against Google Search and cites what it finds. A small model's knowledge goes stale, and scams change weekly. So the cloud writes a brief of current scams, and the local model reads it. Knowledge comes down. Your messages never go up. On a device with no local model, Doorchain says so and asks before using the cloud. One codebase, every device, no silent fallback. If you choose, the person you trust hears that you've met a scam: the verdict, never the message. Doorchain. Private messages never go up. Fresh knowledge comes down.
+People in the US reported losing about sixteen billion dollars to fraud last year. A message like this gives you about a minute to decide if it's real. Your spam filter guards the inbox before you see a message. It doesn't cover texts or chats, and it doesn't tell you why. Doorchain is the second opinion for when a message gets through, or comes from anywhere else. Select it, right-click, and it checks on your device. Your message stays with you. Behind the card is the full app. Gemini Nano, running inside Chrome through Firebase AI Logic, read that message. The SDK reports where every answer came from, and we show it. Receipts says on-device, and the network panel is empty. Texts, chats, anything. Even with no connection at all. The local model can't search the web. So Doorchain builds a pack of only the public claims: the sender, the link, the number. You see it, you edit it, you approve it. Then Gemini in the cloud checks those against Google Search and cites what it finds. A small model's knowledge goes stale, and scams change weekly. So the cloud writes a brief of current scams, and the local model reads it. Knowledge comes down. Your messages never go up. On a device with no local model, Doorchain says so and asks before using the cloud. One codebase, every device, no silent fallback. If you choose, the person you trust hears that you've met a scam: the verdict, never the message. Doorchain. Private messages never go up. Fresh knowledge comes down.
 
 ## D. After recording
 1. Put `APP` in `extension/background.js` back to `https://doorchain.web.app` and reload the extension.

@@ -26,6 +26,9 @@ Needs Node 22.12+, a recent desktop Chrome with the Prompt API (tested on Chrome
 
 The first on-device check may download Gemini Nano, which is several GB. Use Wi-Fi.
 
+## Browser extension (right-click check)
+The extension is not on the Chrome Web Store. To try it: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension/` folder. Then select text on any page, right-click and choose **Check with Doorchain**. It opens a small card that checks by itself; **Open full result** shows the same result in the full app.
+
 ## Commands
 | Command | What it does |
 |---|---|
