@@ -2,6 +2,18 @@
 
 Setup first: see the README. Each section below says what to do and what you should see. Items marked **[A]** were not independently verified by the author on every setup.
 
+## 0. The four modes: what the router asks for, and why
+All model calls go through `src/inference/router/route.ts`. The mode shown in **Receipts** is the one the router asked the SDK for.
+
+| Mode | Used for | Why |
+| --- | --- | --- |
+| `ONLY_ON_DEVICE` | A check when the device has the model and you have **not** allowed cloud checking (or Strict private is on). Also building the claims pack and the one-time model warm-up. | It cannot fall back to the cloud, so nothing can leave. |
+| `PREFER_ON_DEVICE` | A check when you **have** allowed cloud checking and the device has the model; or when the device has no model and you agree to the cloud. | Runs locally first; the cloud only takes over if the local run fails. |
+| `PREFER_IN_CLOUD` | Deep read of a long or unsupported-language message, only after you agree. | The cloud reads the whole message; the SDK falls back to the device on 429, 503 or network errors. |
+| `ONLY_IN_CLOUD` | Verify claims and the weekly brief (both use Google Search grounding, which the device model cannot do); a check you force to the cloud; a screenshot when local images are off; and a local check that timed out or failed, re-sent to the cloud only when you have allowed it (the receipt says why). | These need the cloud. The brief sends only the region setting. Verify sends only the claims you approved. |
+
+So the mode of a check depends on your consent: with no consent it is `ONLY_ON_DEVICE`. The choice is made in `checkMessage` (`route.ts`, around lines 195-211). Consent gating and Strict private are checked before any cloud mode is used.
+
 ## 1. Local (on-device) check
 Needs desktop Chrome with Gemini Nano. Check `chrome://on-device-internals` (model listed) or the Diagnostics page ("On-device model: available").
 
