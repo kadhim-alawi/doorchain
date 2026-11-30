@@ -15,7 +15,7 @@ vi.mock('../src/inference/router/index', () => ({
 
 import { generate, resetModels } from '../src/inference/router/index';
 import {
-  buildClaimsPack, checkMessage, deepRead, localLimit, refreshBrief, timing, verifyClaims, warmDevice, weekId, type RouteContext,
+  buildClaimsPack, checkMessage, deepRead, localLimit, refreshBrief, restoreResult, timing, verifyClaims, warmDevice, weekId, type RouteContext,
 } from '../src/inference/router/route';
 
 const gen = vi.mocked(generate);
@@ -348,5 +348,26 @@ describe('traces', () => {
     expect(rows[0]).toMatchObject({ feature: 'check', modeAsked: 'ONLY_ON_DEVICE', source: 'on_device', outcome: 'ok' });
     expect(JSON.stringify(rows)).not.toContain('SECRET-MESSAGE-TEXT');
     expect(rows[0]?.sent).toBe('message text, 19 characters');
+  });
+});
+
+describe('restoreResult: a result handed over from the card', () => {
+  const handed = (over: object = {}) => JSON.stringify({ v: VERDICT, source: 'on_device', mode: 'ONLY_ON_DEVICE', ms: 7000, pv: 'triage-2', ...over });
+  const text = 'Harborline Bank: your account is locked. Buy a gift card within 30 minutes.';
+
+  it('shows the same scam verdict without calling any model', () => {
+    const r = restoreResult(handed(), text);
+    expect(r?.value.verdict.verdict).toBe('likely_scam');
+    expect(r?.source).toBe('on_device');
+    expect(gen).not.toHaveBeenCalled();
+  });
+  it('does not trust a handed-over "no red flags" (a link can be written by anyone)', () => {
+    expect(restoreResult(handed({ v: { ...VERDICT, verdict: 'no_red_flags' } }), text)).toBeUndefined();
+  });
+  it('rejects bad shapes and junk', () => {
+    expect(restoreResult('not json', text)).toBeUndefined();
+    expect(restoreResult(handed({ v: { verdict: 'likely_scam' } }), text)).toBeUndefined();
+    expect(restoreResult(handed({ source: 'signals_only' }), text)).toBeUndefined();
+    expect(restoreResult(handed({ mode: 'DO_ANYTHING' }), text)).toBeUndefined();
   });
 });

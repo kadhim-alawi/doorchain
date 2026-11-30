@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
-import { addCheck, clearChecks, listChecks, type CheckRow } from '../data/local';
+import { addCheck, clearChecks, getSettings, listChecks, type CheckRow } from '../data/local';
 import type { Consent } from '../inference/consent';
-import { checkMessage, prepareDevice, type CheckInput, type CheckResult, type Fail, type Ok } from '../inference/router/route';
+import { checkMessage, prepareDevice, recordHandedResult, restoreResult, type CheckInput, type CheckResult, type Fail, type Ok } from '../inference/router/route';
 import { AUTORUN, COMPACT } from './compact';
 import { CompactCard } from './CompactCard';
 import { ConsentSheet } from './ConsentSheet';
@@ -16,19 +16,26 @@ type Phase = 'idle' | 'checking' | 'done';
 
 /** Text handed to the page by the Android share sheet (?text=) or the browser extension (#/check?text=).
  *  The extension uses the part after # because the browser never sends it to a server. It is removed from the address bar once read. */
-function takeSharedText(): string {
-  const fromHash = new URLSearchParams(location.hash.split('?')[1] ?? '').get('text');
+function takeSharedText(): { text: string; res: string | null } {
+  const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  const fromHash = q.get('text');
   const text = fromHash ?? new URLSearchParams(location.search).get('text') ?? '';
+  const res = q.get('res'); // the card's finished result, if it handed one over
   if (fromHash !== null) history.replaceState(null, '', `${location.pathname}${location.search}#/check`);
-  return text;
+  return { text, res };
 }
 
 export function CheckScreen() {
   const app = useApp();
-  const [text, setText] = useState(takeSharedText);
+  const [shared] = useState(takeSharedText);
+  const [text, setText] = useState(shared.text);
   const [image, setImage] = useState<PreparedImage | undefined>();
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [result, setResult] = useState<{ ok: Ok<CheckResult>; text: string } | undefined>();
+  // A result handed over by the small card is shown as it is (no second model run). Only the full page does this.
+  const [result, setResult] = useState<{ ok: Ok<CheckResult>; text: string } | undefined>(() => {
+    const ok = !COMPACT && shared.res ? restoreResult(shared.res, shared.text.trim()) : undefined;
+    return ok && { ok, text: shared.text.trim() };
+  });
+  const [phase, setPhase] = useState<Phase>(result ? 'done' : 'idle');
   const [failure, setFailure] = useState<Fail | undefined>();
   const [asking, setAsking] = useState<{ consent: Consent; again: boolean } | undefined>();
   const [history, setHistory] = useState<CheckRow[]>([]);
@@ -81,7 +88,22 @@ export function CheckScreen() {
   const resultBox = useRef<HTMLDivElement>(null);
   useEffect(() => { if (COMPACT && result) resultBox.current?.scrollIntoView({ block: 'nearest' }); }, [result]);
 
-  const autoRan = useRef(false);
+  // The full page did not run this check itself, so record the handed-over one in Receipts once (if history is on).
+  useEffect(() => {
+    if (!result || !shared.res) return;
+    recordHandedResult(result.ok, result.text);
+    void getSettings().then((s) => {
+      if (!s.keepHistory) return;
+      const o = result.ok;
+      void addCheck({
+        at: new Date().toISOString(), inputKind: 'text', text: result.text, verdict: o.value.verdict,
+        source: o.source, mode: o.mode, latencyMs: o.latencyMs, promptVersion: o.promptVersion, signals: o.value.signals.map((x) => x.id),
+      }).then(() => listChecks().then(setHistory));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
+  }, []);
+
+  const autoRan = useRef(!!result);
   useEffect(() => {
     if (!AUTORUN || autoRan.current || !text.trim()) return;
     autoRan.current = true;

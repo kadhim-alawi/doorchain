@@ -164,6 +164,34 @@ function finishVerdict(
   return { ok: true, value: { verdict, signals, raisedBySignals: raised, basic: false }, source, mode, latencyMs: ms, promptVersion, ...extra };
 }
 
+/** What the small card hands to the full page so it can show the same result without asking the model again. */
+export interface HandedResult { v: Verdict; source: Source; mode: ModeName | 'none'; ms: number; pv: string }
+
+/** Rebuilds a result the card handed over. A link can be written by anyone, so only a verdict that makes the person
+ *  MORE careful is trusted ("scam" or "suspicious"); anything else returns undefined and the page checks again itself. */
+export function restoreResult(raw: string, text: string): Ok<CheckResult> | undefined {
+  try {
+    const h = JSON.parse(raw) as Partial<HandedResult>;
+    if (checkVerdict(h.v).length > 0) return undefined;
+    const v = h.v as Verdict;
+    if (v.verdict !== 'likely_scam' && v.verdict !== 'suspicious') return undefined;
+    if (h.source !== 'on_device' && h.source !== 'in_cloud') return undefined;
+    const mode = (['PREFER_ON_DEVICE', 'ONLY_ON_DEVICE', 'PREFER_IN_CLOUD', 'ONLY_IN_CLOUD'] as const).find((m) => m === h.mode);
+    if (!mode || typeof h.ms !== 'number' || typeof h.pv !== 'string') return undefined;
+    return finishVerdict(v, text, h.source, mode, h.ms, h.pv.slice(0, 40));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Receipts row for a result the card already produced; the page makes no model call, and the row says so. */
+export function recordHandedResult(o: Ok<CheckResult>, text: string): void {
+  done({
+    feature: 'check', modeAsked: o.mode, consent: o.mode === 'ONLY_ON_DEVICE' ? 'none' : 'cloud_check', sent: describeSent({ text }),
+    promptVersion: o.promptVersion, source: o.source, latencyMs: o.latencyMs, outcome: 'ok', fallbackReason: 'result handed over from the card (checked there)',
+  });
+}
+
 function basicResult(text: string, ms: number, promptVersion: string, why: string): Ok<CheckResult> {
   const signals = detectSignals(text);
   return {

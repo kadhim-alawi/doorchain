@@ -56,6 +56,29 @@ test('"Open full result" lands on a finished result in the full page, with the t
   expect(page.url()).not.toContain('harborline');
 });
 
+test('"Open full result" shows the card\'s own result with no new check (no model here, so a re-run could not produce it)', async ({ page }) => {
+  const res = JSON.stringify({
+    v: { verdict: 'likely_scam', confidence: 'high', tactics: ['urgency'], impersonates: 'none', reason: 'It sets a deadline.' },
+    source: 'on_device', mode: 'ONLY_ON_DEVICE', ms: 7000, pv: 'triage-2',
+  });
+  await page.goto(`/#/check?run=1&text=${encodeURIComponent(SCAM)}&res=${encodeURIComponent(res)}`);
+  await expect(page.getByRole('heading', { name: 'This looks like a scam' })).toBeVisible();
+  await expect(page.getByText('Checked on this device')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check in the cloud?' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Receipts' }).click();
+  await expect(page.getByRole('cell', { name: 'ONLY_ON_DEVICE' }).first()).toBeVisible();
+});
+
+test('a handed-over "no red flags" is not trusted: the page does not show it', async ({ page }) => {
+  const res = JSON.stringify({
+    v: { verdict: 'no_red_flags', confidence: 'high', tactics: [], impersonates: 'none', reason: 'Fine.' },
+    source: 'on_device', mode: 'ONLY_ON_DEVICE', ms: 1, pv: 'triage-2',
+  });
+  await page.goto(`/#/check?text=${encodeURIComponent(SCAM)}&res=${encodeURIComponent(res)}`);
+  await expect(page.getByLabel('Paste a message you are unsure about')).toHaveValue(SCAM);
+  await expect(page.getByRole('heading', { name: 'No red flags' })).toHaveCount(0);
+});
+
 test('a plain hand-off without run=1 fills the box but does not start a check', async ({ page }) => {
   await page.goto(`/#/check?text=${encodeURIComponent(SCAM)}`);
   await expect(page.getByLabel('Paste a message you are unsure about')).toHaveValue(SCAM);

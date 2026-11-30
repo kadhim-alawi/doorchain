@@ -1,4 +1,4 @@
-import type { CheckResult, Ok } from '../inference/router/route';
+import type { CheckResult, HandedResult, Ok } from '../inference/router/route';
 import { nextSteps } from '../inference/nextSteps';
 import { RiskRing } from './RiskRing';
 import { SOURCE_LABEL, SURENESS, VERDICT_TITLE } from './labels';
@@ -7,7 +7,9 @@ import { SOURCE_LABEL, SURENESS, VERDICT_TITLE } from './labels';
 export function CompactCard({ result, text }: { result: Ok<CheckResult>; text: string }) {
   const { verdict } = result.value;
   // The text goes after the # so it never reaches a web server.
-  const full = `${location.origin}/#/check?run=1&text=${encodeURIComponent(text)}`;
+  // The finished result goes too (also after the #), so the full page shows this same answer instead of asking the model again.
+  const handed: HandedResult = { v: verdict, source: result.source, mode: result.mode, ms: result.latencyMs, pv: result.promptVersion };
+  const full = `${location.origin}/#/check?run=1&text=${encodeURIComponent(text)}${result.value.basic ? '' : `&res=${encodeURIComponent(JSON.stringify(handed))}`}`;
   return (
     <section className="card verdict" aria-live="polite">
       <div className={`vhead v-${verdict.verdict}`}>
