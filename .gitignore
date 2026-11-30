@@ -25,3 +25,9 @@ ui-debug.log
 # Playwright
 test-results/
 playwright-report/
+
+# Private working notes and submission material (kept locally, not in the public repo)
+docs/BLUEPRINT.md
+docs/VIDEO_SCRIPT.md
+docs/DEVPOST_ABOUT.md
+docs/media/
